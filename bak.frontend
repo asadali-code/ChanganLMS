@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Changan Motors LMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hidden { display: none; }
+        .progress-bar { transition: width 0.3s ease-in-out; }
+        .toast { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in; }
+        .section-toggle::after { content: '+'; }
+        .section-toggle.expanded::after { content: '−'; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div id="toast" class="toast hidden bg-green-600 text-white p-4 rounded-lg shadow-lg"></div>
+
+    <div id="loginPage" class="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-800 to-blue-600">
+        <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-md animate-fade-in">
+            <h1 class="text-3xl font-bold mb-6 text-center text-blue-800">Changan Motors LMS</h1>
+            <form id="loginForm" class="space-y-4">
+                <input id="employeeId" type="text" placeholder="Employee ID" required class="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input id="accessCode" type="password" placeholder="Access Code" required class="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button type="submit" class="w-full bg-blue-800 text-white p-3 rounded hover:bg-blue-900 transition">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dashboard" class="hidden">
+        <nav class="bg-blue-800 text-white p-4 shadow">
+            <div class="container mx-auto flex justify-between items-center">
+                <h1 class="text-xl font-bold">Changan Motors LMS</h1>
+                <div>
+                    <span id="welcomeMessage" class="mr-4"></span>
+                    <button id="homeNav" class="px-4 py-2 hover:bg-blue-900 rounded transition">Home</button>
+                    <button id="coursesNav" class="px-4 py-2 hover:bg-blue-900 rounded transition">Courses</button>
+                    <button id="learningPlansNav" class="px-4 py-2 hover:bg-blue-900 rounded transition">Learning Plans</button>
+                    <button id="quizzesNav" class="px-4 py-2 hover:bg-blue-900 rounded transition">Quizzes</button>
+                    <button id="adminNav" class="px-4 py-2 hover:bg-blue-900 rounded transition hidden">Admin</button>
+                    <button id="logout" class="px-4 py-2 hover:bg-blue-900 rounded transition">Logout</button>
+                </div>
+            </div>
+        </nav>
+        <div class="container mx-auto p-6">
+            <div id="homePage" class="space-y-6 animate-fade-in">
+                <h2 class="text-2xl font-bold text-gray-800">Dashboard</h2>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4">Enrolled Courses</h3>
+                    <div id="enrolledCourses" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4">Learning Plans</h3>
+                    <div id="userLearningPlans" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4">Progress Overview</h3>
+                    <div id="progressOverview"></div>
+                </div>
+            </div>
+            <div id="coursesPage" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-gray-800">Courses</h2>
+                <div id="coursesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+            <div id="learningPlansPage" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-gray-800">Learning Plans</h2>
+                <div id="learningPlansList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+            <div id="quizzesPage" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-gray-800">Quizzes</h2>
+                <div id="quizzesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+            <div id="adminPage" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-gray-800">Admin Panel</h2>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4">Create Training Proposal</h3>
+                    <form id="addTrainingProposalForm" class="space-y-4">
+                        <select name="courseId" class="w-full p-3 border rounded">
+                            <option value="">Select Course (Optional)</option>
+                        </select>
+                        <select name="learningPlanId" class="w-full p-3 border rounded">
+                            <option value="">Select Learning Plan (Optional)</option>
+                        </select>
+                        <select name="department" required class="w-full p-3 border rounded">
+                            <option value="Sales">Sales</option>
+                            <option value="HR">HR</option>
+                            <option value="Trainer">Trainer</option>
+                            <option value="All">All</option>
+                        </select>
+                        <button type="submit" class="bg-blue-800 text-white p-3 rounded hover:bg-blue-900 transition">Submit Proposal</button>
+                    </form>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4">Manage Training Assignments</h3>
+                    <div id="pendingProposals" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4">Add Course</h3>
+                    <form id="addCourseForm" enctype="multipart/form-data" class="space-y-4">
+                        <input type="text" name="title" placeholder="Course Title" required class="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <select name="department" required class="w-full p-3 border rounded">
+                            <option value="Sales">Sales</option>
+                            <option value="HR">HR</option>
+                            <option value="Trainer">Trainer</option>
+                            <option value="All">All</option>
+                        </select>
+                        <textarea name="description" placeholder="Description" required class="w-full p-3 border rounded"></textarea>
+                        <input type="number" name="duration" placeholder="Duration (hours)" required min="1" class="w-full p-3 border rounded">
+                        <div id="sectionsContainer" class="space-y-4">
+                            <div class="section-item border p-4 rounded">
+                                <input type="text" name="sectionTitle" placeholder="Section Title" required class="w-full p-2 border rounded mb-2">
+                                <div class="lecturesContainer space-y-2">
+                                    <div class="lecture-item">
+                                        <input type="text" name="lectureTitle" placeholder="Lecture Title" required class="w-full p-2 border rounded mb-1">
+                                        <select name="lectureType" class="w-full p-2 border rounded mb-1">
+                                            <option value="text">Text</option>
+                                            <option value="video">Video</option>
+                                            <option value="pdf">PDF</option>
+                                        </select>
+                                        <textarea name="lectureData" placeholder="Lecture Content (for text) or leave blank for file" class="w-full p-2 border rounded mb-1 hidden"></textarea>
+                                        <input type="file" name="files" accept="video/mp4,application/pdf" class="w-full p-2 hidden">
+                                    </div>
+                                </div>
+                                <button type="button" class="addLectureBtn bg-gray-600 text-white p-2 rounded mt-2 hover:bg-gray-700 transition">Add Lecture</button>
+                            </div>
+                        </div>
+                        <button type="button" id="addSectionBtn" class="bg-gray-600 text-white p-2 rounded mt-2 hover:bg-gray-700 transition">Add Section</button>
+                        <button type="submit" class="bg-blue-800 text-white p-3 rounded hover:bg-blue-900 transition">Add Course</button>
+                    </form>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4">Add Learning Plan</h3>
+                    <form id="addLearningPlanForm" class="space-y-4">
+                        <input type="text" name="title" placeholder="Plan Title" required class="w-full p-3 border rounded">
+                        <select name="department" required class="w-full p-3 border rounded">
+                            <option value="Sales">Sales</option>
+                            <option value="HR">HR</option>
+                            <option value="Trainer">Trainer</option>
+                            <option value="All">All</option>
+                        </select>
+                        <textarea name="description" placeholder="Description" required class="w-full p-3 border rounded"></textarea>
+                        <select name="courses" multiple required class="w-full p-3 border rounded" id="courseSelect"></select>
+                        <button type="submit" class="bg-blue-800 text-white p-3 rounded hover:bg-blue-900 transition">Add Learning Plan</button>
+                    </form>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4">Add Quiz</h3>
+                    <form id="addQuizForm" class="space-y-4">
+                        <input type="text" name="title" placeholder="Quiz Title" required class="w-full p-3 border rounded">
+                        <select name="courseId" required class="w-full p-3 border rounded" id="quizCourseSelect"></select>
+                        <div id="questionsContainer" class="space-y-4"></div>
+                        <button type="button" id="addQuestionBtn" class="bg-gray-600 text-white p-2 rounded hover:bg-gray-700 transition">Add Question</button>
+                        <button type="submit" class="bg-blue-800 text-white p-3 rounded hover:bg-blue-900 transition">Add Quiz</button>
+                    </form>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4">Manage Courses</h3>
+                    <div id="manageCourses" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4">Manage Learning Plans</h3>
+                    <div id="manageLearningPlans" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold mb-4">Manage Quizzes</h3>
+                    <div id="manageQuizzes" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+            <div id="courseDetail" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-gray-800">Course Details</h2>
+                <div id="courseContent" class="bg-white p-6 rounded-lg shadow"></div>
+                <div id="progressBar" class="w-full bg-gray-200 rounded-full h-4">
+                    <div id="progressFill" class="bg-blue-800 h-4 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+                <button id="startQuizBtn" class="bg-blue-800 text-white p-3 rounded hover:bg-blue-900 transition hidden">Start Quiz</button>
+            </div>
+            <div id="quizPage" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-gray-800">Quiz</h2>
+                <div id="quizQuestions" class="bg-white p-6 rounded-lg shadow"></div>
+                <button id="submitQuizBtn" class="bg-blue-800 text-white p-3 rounded hover:bg-blue-900 transition hidden">Submit Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let courses = [];
+        let learningPlans = [];
+        let quizzes = [];
+
+        function isTrainer(employeeId) {
+            return employeeId && employeeId.startsWith('TRN');
+        }
+
+        function isHOD(employeeId) {
+            return currentUser && currentUser.isHOD;
+        }
+
+        function getDepartmentFromEmployeeId(employeeId) {
+            if (!employeeId) return 'Unknown';
+            if (employeeId.startsWith('TRN')) return 'Trainer';
+            if (employeeId.startsWith('SALES')) return 'Sales';
+            return 'HR';
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type === 'success' ? 'bg-green-600' : 'bg-red-600'} text-white p-4 rounded-lg shadow-lg`;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        async function login() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('welcomeMessage').textContent = `Welcome, ${currentUser.name} (${currentUser.department})`;
+            if (isTrainer(currentUser.employeeId) || isHOD(currentUser.employeeId)) {
+                document.getElementById('adminNav').classList.remove('hidden');
+            } else {
+                document.getElementById('adminNav').classList.add('hidden');
+                document.getElementById('adminPage').classList.add('hidden');
+            }
+            await loadCourses();
+            await loadLearningPlans();
+            await loadQuizzes();
+            showHome();
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const employeeId = document.getElementById('employeeId').value.trim();
+            const accessCode = document.getElementById('accessCode').value;
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ employeeId, password: accessCode })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    currentUser = { ...data.user, department: getDepartmentFromEmployeeId(employeeId), isTrainer: isTrainer(employeeId), isHOD: data.user.isHOD };
+                    console.log(`Logged in user: ${JSON.stringify(currentUser, null, 2)}`);
+                    showToast('Login successful');
+                    await login();
+                } else {
+                    console.error('Login failed:', data.error);
+                    showToast(data.error || 'Invalid credentials', 'error');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showToast('Error connecting to server', 'error');
+            }
+        });
+
+        document.getElementById('logout').addEventListener('click', () => {
+            currentUser = null;
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('adminPage').classList.add('hidden');
+            showToast('Logged out successfully');
+        });
+
+        document.getElementById('homeNav').addEventListener('click', showHome);
+        document.getElementById('coursesNav').addEventListener('click', showCourses);
+        document.getElementById('learningPlansNav').addEventListener('click', showLearningPlans);
+        document.getElementById('quizzesNav').addEventListener('click', showQuizzes);
+        document.getElementById('adminNav').addEventListener('click', showAdmin);
+
+        async function loadCourses() {
+            try {
+                console.log('Fetching courses from /api/courses...');
+                const response = await fetch('/api/courses');
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorData.error || 'Unknown'}`);
+                }
+                courses = await response.json();
+                console.log(`Loaded ${courses.length} courses:`, JSON.stringify(courses, null, 2));
+                if (courses.length === 0) {
+                    console.warn('No courses returned from server. Check database or /api/courses endpoint.');
+                }
+            } catch (err) {
+                console.error('Error loading courses:', err);
+                showToast('Failed to load courses. Please check console for details.', 'error');
+                courses = [];
+            }
+        }
+
+        async function loadLearningPlans() {
+            try {
+                console.log('Fetching learning plans from /api/learningPlans...');
+                const response = await fetch('/api/learningPlans');
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorData.error || 'Unknown'}`);
+                }
+                learningPlans = await response.json();
+                console.log(`Loaded ${learningPlans.length} learning plans:`, JSON.stringify(learningPlans, null, 2));
+                if (learningPlans.length === 0) {
+                    console.warn('No learning plans returned from server. Check database or /api/learningPlans endpoint.');
+                }
+            } catch (err) {
+                console.error('Error loading learning plans:', err);
+                showToast('Failed to load learning plans. Please check console for details.', 'error');
+                learningPlans = [];
+            }
+        }
+
+        async function loadQuizzes() {
+            try {
+                console.log('Fetching quizzes from /api/quizzes...');
+                const response = await fetch('/api/quizzes');
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorData.error || 'Unknown'}`);
+                }
+                quizzes = await response.json();
+                console.log(`Loaded ${quizzes.length} quizzes:`, JSON.stringify(quizzes, null, 2));
+                if (!currentUser.isTrainer) {
+                    quizzes = quizzes.filter(quiz => {
+                        const course = courses.find(c => c.id === quiz.courseId);
+                        return course;
+                    });
+                    console.log(`Filtered to ${quizzes.length} quizzes for valid courses:`, JSON.stringify(quizzes, null, 2));
+                }
+            } catch (err) {
+                console.error('Error loading quizzes:', err);
+                showToast('Failed to load quizzes. Please check console for details.', 'error');
+                quizzes = [];
+            }
+        }
+
+        async function showHome() {
+            document.getElementById('homePage').classList.remove('hidden');
+            document.getElementById('coursesPage').classList.add('hidden');
+            document.getElementById('learningPlansPage').classList.add('hidden');
+            document.getElementById('quizzesPage').classList.add('hidden');
+            document.getElementById('adminPage').classList.add('hidden');
+            document.getElementById('courseDetail').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+
+            const enrolledCourses = document.getElementById('enrolledCourses');
+            const userLearningPlans = document.getElementById('userLearningPlans');
+            const progressOverview = document.getElementById('progressOverview');
+            enrolledCourses.innerHTML = '';
+            userLearningPlans.innerHTML = '';
+            progressOverview.innerHTML = '';
+
+            console.log('Rendering enrolled courses for user:', currentUser?.enrolledCourses || 'No enrolled courses');
+            const enrolledIds = currentUser?.enrolledCourses ? currentUser.enrolledCourses.split(',').map(Number) : [];
+            enrolledIds.forEach(async id => {
+                const course = courses.find(c => c.id === id);
+                if (course) {
+                    const progress = await fetchProgress(currentUser.id, id);
+                    const card = document.createElement('div');
+                    card.className = 'bg-white p-4 rounded-lg shadow hover:shadow-lg transition';
+                    card.innerHTML = `
+                        <h4 class="text-md font-semibold">${course.title}</h4>
+                        <p class="text-gray-600">${course.description}</p>
+                        <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                            <div class="bg-blue-800 h-2 rounded-full" style="width: ${progress.progress}%"></div>
+                        </div>
+                        <button onclick="viewCourse(${course.id})" class="mt-2 bg-blue-800 text-white p-2 rounded hover:bg-blue-900 transition">View Course</button>
+                    `;
+                    enrolledCourses.appendChild(card);
+                } else {
+                    console.log(`Course ID ${id} not found in courses array`);
+                }
+            });
+
+            console.log('Rendering learning plans:', learningPlans.length);
+            learningPlans.forEach(async plan => {
+                const response = await fetch(`/api/trainingAssignments?employeeId=${currentUser.employeeId}&learningPlanId=${plan.id}`);
+                const assignment = await response.json();
+                if (!assignment.exists && !currentUser.isTrainer && !currentUser.isHOD) return;
+                const planCard = document.createElement('div');
+                planCard.className = 'bg-white p-4 rounded-lg shadow hover:shadow-lg transition';
+                const courseTitles = (plan.courses || []).map(id => {
+                    const course = courses.find(c => c.id === parseInt(id));
+                    return course ? course.title : null;
+                }).filter(title => title).join(', ');
+                planCard.innerHTML = `
+                    <h4 class="text-md font-semibold">${plan.title}</h4>
+                    <p class="text-gray-600">${plan.description}</p>
+                    <p class="text-gray-500">Courses: ${courseTitles || 'None'}</p>
+                    <button id="viewRoadmapBtn-${plan.id}" class="mt-2 bg-blue-800 text-white p-2 rounded hover:bg-blue-900 transition">View Roadmap</button>
+                `;
+                userLearningPlans.appendChild(planCard);
+                document.getElementById(`viewRoadmapBtn-${plan.id}`).addEventListener('click', () => {
+                    console.log(`View Roadmap button clicked for learning plan ID: ${plan.id}`);
+                    viewLearningPlan(plan.id);
+                });
+            });
+
+            for (const id of enrolledIds) {
+                const progress = await fetchProgress(currentUser.id, id);
+                const course = courses.find(c => c.id === id);
+                if (course) {
+                    const progressCard = document.createElement('div');
+                    progressCard.className = 'mb-4';
+                    progressCard.innerHTML = `
+                        <h4 class="text-md font-semibold">${course.title}</h4>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-800 h-2 rounded-full" style="width: ${progress.progress}%"></div>
+                        </div>
+                        <p class="text-gray-600">Progress: ${progress.progress}% | Quiz Score: ${progress.quizScore}%</p>
+                    `;
+                    progressOverview.appendChild(progressCard);
+                }
+            }
+        }
+
+        async function fetchProgress(userId, courseId) {
+            try {
+                const response = await fetch(`/api/userProgress?userId=${userId}&courseId=${courseId}`);
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorData.error || 'Unknown'}`);
+                }
+                const progress = await response.json();
+                console.log(`Progress for user ${userId}, course ${courseId}:`, progress);
+                return progress;
+            } catch (err) {
+                console.error('Error fetching progress:', err);
+                showToast('Failed to fetch progress', 'error');
+                return { progress: 0, quizScore: 0, materialCompleted: '[]' };
+            }
+        }
+
+        async function showCourses() {
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('coursesPage').classList.remove('hidden');
+            document.getElementById('learningPlansPage').classList.add('hidden');
+            document.getElementById('quizzesPage').classList.add('hidden');
+            document.getElementById('adminPage').classList.add('hidden');
+            document.getElementById('courseDetail').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            const coursesList = document.getElementById('coursesList');
+            coursesList.innerHTML = '';
+            console.log(`Rendering ${courses.length} courses in coursesList`);
+            if (courses.length === 0) {
+                coursesList.innerHTML = `
+                    <p class="text-gray-600">No courses available. Please check if courses exist in the database (run: SELECT * FROM courses) or contact an admin to add courses.</p>
+                `;
+                console.warn('No courses to display. Verify /api/courses endpoint and database content.');
+                return;
+            }
+            for (const course of courses) {
+                const response = await fetch(`/api/trainingAssignments?employeeId=${currentUser.employeeId}&courseId=${course.id}`);
+                const assignment = await response.json();
+                if (!assignment.exists && !currentUser.isTrainer && !currentUser.isHOD) continue;
+                console.log(`Rendering course: ${course.title} (ID: ${course.id}, Department: ${course.department})`);
+                const courseCard = document.createElement('div');
+                courseCard.className = 'bg-white p-6 rounded-lg shadow hover:shadow-lg transition';
+                let content;
+                try {
+                    content = JSON.parse(course.content || '[]');
+                } catch (err) {
+                    console.error(`Error parsing content for course ${course.id}:`, err);
+                    content = [];
+                }
+                const sectionCount = content.length;
+                const lectureCount = content.reduce((sum, section) => sum + (section.lectures || []).length, 0);
+                courseCard.innerHTML = `
+                    <h3 class="text-lg font-semibold">${course.title}</h3>
+                    <p class="text-gray-600">${course.description}</p>
+                    <p class="text-gray-500">Department: ${course.department}</p>
+                    <p class="text-gray-500">Duration: ${course.duration} hours</p>
+                    <p class="text-gray-500">${sectionCount} sections • ${lectureCount} lectures</p>
+                    <button onclick="enrollCourse(${course.id})" class="mt-2 bg-blue-800 text-white p-2 rounded hover:bg-blue-900 transition">Enroll</button>
+                    <button onclick="viewCourse(${course.id})" class="mt-2 bg-gray-600 text-white p-2 rounded hover:bg-gray-700 transition">View Content</button>
+                `;
+                coursesList.appendChild(courseCard);
+            }
+        }
+
+        async function enrollCourse(courseId) {
+            try {
+                const response = await fetch(`/api/trainingAssignments?employeeId=${currentUser.employeeId}&courseId=${courseId}`);
+                const assignment = await response.json();
+                if (!assignment.exists) {
+                    showToast('You are not assigned to this course', 'error');
+                    return;
+                }
+                const enrollResponse = await fetch('/api/enroll', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: currentUser.id, courseId })
+                });
+                const data = await enrollResponse.json();
+                if (data.success) {
+                    currentUser.enrolledCourses = currentUser.enrolledCourses ? `${currentUser.enrolledCourses},${courseId}` : courseId.toString();
+                    console.log(`Enrolled in course ${courseId}, updated enrolledCourses: ${currentUser.enrolledCourses}`);
+                    showToast(data.message);
+                    await loadCourses();
+                    showHome();
+                } else {
+                    console.error('Enrollment failed:', data.error);
+                    showToast(data.error || 'Failed to enroll', 'error');
+                }
+            } catch (err) {
+                console.error('Error enrolling:', err);
+                showToast('Error enrolling in course', 'error');
+            }
+        }
+
+        async function viewCourse(courseId) {
+            const course = courses.find(c => c.id === courseId);
+            if (!course) {
+                console.log(`Course ID ${courseId} not found`);
+                showToast('Course not found', 'error');
+                return;
+            }
+            console.log(`Viewing course: ${course.title} (ID: ${course.id})`);
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('coursesPage').classList.add('hidden');
+            document.getElementById('learningPlansPage').classList.add('hidden');
+            document.getElementById('quizzesPage').classList.add('hidden');
+            document.getElementById('adminPage').classList.add('hidden');
+            document.getElementById('courseDetail').classList.remove('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            const courseContent = document.getElementById('courseContent');
+            courseContent.innerHTML = `<h3 class="text-lg font-semibold mb-4">${course.title}</h3>`;
+            let content;
+            try {
+                content = JSON.parse(course.content || '[]');
+                console.log(`Parsed course content for ${course.title}:`, JSON.stringify(content, null, 2));
+            } catch (err) {
+                console.error(`Error parsing content for course ${course.id}:`, err);
+                courseContent.innerHTML += `
+                    <p class="text-gray-600">Invalid course content. Please check the 'content' field in the database (run: SELECT content FROM courses WHERE id = ${courseId}).</p>
+                `;
+                return;
+            }
+            if (!Array.isArray(content) || content.length === 0) {
+                courseContent.innerHTML += `
+                    <p class="text-gray-600">No sections available for this course. Please check the course content in the database (run: SELECT content FROM courses WHERE id = ${courseId}).</p>
+                `;
+                console.warn(`No valid sections for course ${course.id}`);
+                return;
+            }
+            const progress = await fetchProgress(currentUser.id, courseId);
+            const materialCompleted = JSON.parse(progress.materialCompleted || '[]');
+            let validSectionCount = 0;
+            content.forEach((section, sectionIndex) => {
+                if (!section || !section.title || !Array.isArray(section.lectures) || section.lectures.length === 0) {
+                    console.warn(`Invalid section at index ${sectionIndex} for course ${course.id}:`, section);
+                    return;
+                }
+                validSectionCount++;
+                const sectionDiv = document.createElement('div');
+                sectionDiv.className = 'mb-4 border p-4 rounded';
+                sectionDiv.innerHTML = `
+                    <button class="section-toggle w-full text-left font-semibold p-2 bg-gray-200 hover:bg-gray-300 transition" data-course-id="${course.id}" data-section-index="${sectionIndex}">${section.title}</button>
+                    <div id="section-${course.id}-${sectionIndex}" class="hidden ml-4 mt-2"></div>
+                `;
+                const lectureContainer = sectionDiv.querySelector(`#section-${course.id}-${sectionIndex}`);
+                let validLectureCount = 0;
+                section.lectures.forEach((lecture, lectureIndex) => {
+                    if (!lecture || !lecture.title || !lecture.type || !lecture.data) {
+                        console.warn(`Invalid lecture at section ${sectionIndex}, lecture ${lectureIndex} for course ${course.id}:`, lecture);
+                        return;
+                    }
+                    validLectureCount++;
+                    console.log(`Rendering lecture: ${lecture.title} (sectionIndex: ${sectionIndex}, lectureIndex: ${lectureIndex})`);
+                    const lectureDiv = document.createElement('div');
+                    lectureDiv.className = 'mb-2';
+                    lectureDiv.innerHTML = `
+                        <h4 class="text-md">${lecture.title}</h4>
+                        ${lecture.type === 'text' ? `<p>${lecture.data}</p>` : 
+                          lecture.type === 'video' ? `<video width="100%" controls><source src="${lecture.data}" type="video/mp4"></video>` : 
+                          `<a href="${lecture.data}" target="_blank" class="text-blue-800 hover:underline">View PDF</a>`}
+                        <button class="complete-btn mt-2 bg-green-600 text-white p-2 rounded hover:bg-green-700 transition" 
+                                data-course-id="${course.id}" 
+                                data-section-index="${sectionIndex}" 
+                                data-lecture-index="${lectureIndex}"
+                                ${materialCompleted.includes(`${sectionIndex}:${lectureIndex}`) ? 'disabled' : ''}>
+                            ${materialCompleted.includes(`${sectionIndex}:${lectureIndex}`) ? 'Completed' : 'Mark as Completed'}
+                        </button>
+                    `;
+                    console.log(`Button created with attributes: data-course-id=${course.id}, data-section-index=${sectionIndex}, data-lecture-index=${lectureIndex}`);
+                    lectureContainer.appendChild(lectureDiv);
+                });
+                if (validLectureCount === 0) {
+                    lectureContainer.innerHTML = `<p class="text-gray-600">No lectures in this section.</p>`;
+                    console.warn(`No valid lectures in section ${sectionIndex} for course ${course.id}`);
+                } else {
+                    courseContent.appendChild(sectionDiv);
+                    sectionDiv.querySelector('.section-toggle').addEventListener('click', () => toggleSection(course.id, sectionIndex));
+                }
+            });
+            if (validSectionCount === 0) {
+                courseContent.innerHTML += `
+                    <p class="text-gray-600">No valid sections available. Please check the course content in the database (run: SELECT content FROM courses WHERE id = ${courseId}).</p>
+                `;
+                console.warn(`No valid sections for course ${course.id}`);
+            }
+            document.querySelectorAll('.complete-btn').forEach(btn => {
+                btn.removeEventListener('click', btn._clickHandler); // Remove existing listeners to prevent duplicates
+                const handler = () => {
+                    const courseId = parseInt(btn.dataset.courseId);
+                    const sectionIndex = parseInt(btn.dataset.sectionIndex);
+                    const lectureIndex = parseInt(btn.dataset.lectureIndex);
+                    console.log(`Complete button clicked: courseId=${courseId}, sectionIndex=${sectionIndex}, lectureIndex=${lectureIndex}`);
+                    if (isNaN(courseId) || isNaN(sectionIndex) || isNaN(lectureIndex)) {
+                        console.error(`Invalid button attributes: data-course-id=${btn.dataset.courseId}, data-section-index=${btn.dataset.sectionIndex}, data-lecture-index=${btn.dataset.lectureIndex}`);
+                        showToast('Error: Invalid course or lecture data. Check console for details.', 'error');
+                        return;
+                    }
+                    completeMaterial(courseId, sectionIndex, lectureIndex);
+                };
+                btn._clickHandler = handler;
+                btn.addEventListener('click', handler);
+            });
+            await updateProgress(courseId);
+        }
+
+        function toggleSection(courseId, sectionIndex) {
+            const sectionDiv = document.getElementById(`section-${courseId}-${sectionIndex}`);
+            const toggleBtn = sectionDiv.previousElementSibling;
+            sectionDiv.classList.toggle('hidden');
+            toggleBtn.classList.toggle('expanded');
+        }
+
+        async function completeMaterial(courseId, sectionIndex, lectureIndex) {
+            if (!Number.isInteger(courseId) || !Number.isInteger(sectionIndex) || !Number.isInteger(lectureIndex) || sectionIndex < 0 || lectureIndex < 0) {
+                console.error('Invalid indices in completeMaterial:', { courseId, sectionIndex, lectureIndex });
+                showToast('Error: Invalid course or lecture indices. Check console for details.', 'error');
+                return;
+            }
+            const course = courses.find(c => c.id === courseId);
+            if (!course) {
+                console.error(`Course ID ${courseId} not found`);
+                showToast('Error: Course not found', 'error');
+                return;
+            }
+            let content;
+            try {
+                content = JSON.parse(course.content || '[]');
+                console.log(`Validating content for course ${courseId}:`, JSON.stringify(content, null, 2));
+            } catch (err) {
+                console.error(`Error parsing content for course ${courseId}:`, err);
+                showToast('Error: Invalid course content. Check database.', 'error');
+                return;
+            }
+            if (!Array.isArray(content) || !content[sectionIndex] || !Array.isArray(content[sectionIndex].lectures) || !content[sectionIndex].lectures[lectureIndex]) {
+                console.error(`Invalid section or lecture: courseId=${courseId}, sectionIndex=${sectionIndex}, lectureIndex=${lectureIndex}`, content);
+                showToast('Error: Invalid section or lecture. Run: SELECT content FROM courses WHERE id = ' + courseId, 'error');
+                return;
+            }
+            const payload = { userId: currentUser.id, courseId, sectionIndex, lectureIndex };
+            console.log('Sending completeMaterial payload:', JSON.stringify(payload, null, 2));
+            try {
+                const response = await fetch('/api/completeMaterial', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    showToast(data.message || 'Lecture marked as completed');
+                    await updateProgress(courseId);
+                    await viewCourse(courseId);
+                } else {
+                    console.error('Server error:', data.error);
+                    showToast(data.error || 'Failed to mark lecture as completed', 'error');
+                }
+            } catch (err) {
+                console.error('Error completing material:', err);
+                showToast('Error completing material. Please check console for details.', 'error');
+            }
+        }
+
+        async function updateProgress(courseId) {
+            try {
+                const response = await fetch(`/api/userProgress?userId=${currentUser.id}&courseId=${courseId}`);
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorData.error || 'Unknown'}`);
+                }
+                const progress = await response.json();
+                console.log(`Updating progress for course ${courseId}:`, progress);
+                const materialCompleted = JSON.parse(progress.materialCompleted || '[]');
+                const course = courses.find(c => c.id === courseId);
+                let content;
+                try {
+                    content = JSON.parse(course.content || '[]');
+                } catch (err) {
+                    console.error(`Error parsing content for course ${courseId}:`, err);
+                    content = [];
+                }
+                const totalLectures = content.reduce((sum, section) => sum + (section.lectures || []).length, 0);
+                const progressPercentage = totalLectures > 0 ? Math.min(100, Math.round((materialCompleted.length / totalLectures) * 100)) : 0;
+                document.getElementById('progressFill').style.width = `${progressPercentage}%`;
+                const startQuizBtn = document.getElementById('startQuizBtn');
+                if (progressPercentage === 100) {
+                    startQuizBtn.classList.remove('hidden');
+                    startQuizBtn.onclick = () => startQuiz(courseId);
+                } else {
+                    startQuizBtn.classList.add('hidden');
+                }
+            } catch (err) {
+                console.error('Error updating progress:', err);
+                showToast('Error updating progress', 'error');
+            }
+        }
+
+        async function startQuiz(courseId) {
+            const assignmentResponse = await fetch(`/api/trainingAssignments?employeeId=${currentUser.employeeId}&courseId=${courseId}`);
+            const assignment = await assignmentResponse.json();
+            if (!assignment.exists) {
+                showToast('You are not assigned to this course’s quiz', 'error');
+                return;
+            }
+            const quiz = quizzes.find(q => q.courseId === courseId);
+            if (!quiz) {
+                showToast('No quiz available for this course', 'error');
+                return;
+            }
+            console.log(`Starting quiz for course ${courseId}:`, quiz);
+            document.getElementById('courseDetail').classList.add('hidden');
+            document.getElementById('quizPage').classList.remove('hidden');
+            const quizQuestions = document.getElementById('quizQuestions');
+            quizQuestions.innerHTML = '';
+            quiz.questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'mb-4';
+                questionDiv.innerHTML = `<h3 class="text-lg font-semibold">${q.question}</h3>`;
+                q.options.forEach((option, optIndex) => {
+                    questionDiv.innerHTML += `
+                        <label class="block">
+                            <input type="radio" name="question${index}" value="${option}" class="mr-2" required>
+                            ${option}
+                        </label>
+                    `;
+                });
+                quizQuestions.appendChild(questionDiv);
+            });
+            document.getElementById('submitQuizBtn').classList.remove('hidden');
+            document.getElementById('submitQuizBtn').onclick = () => submitQuiz(quiz.id, courseId);
+        }
+
+        async function submitQuiz(quizId, courseId) {
+            const quiz = quizzes.find(q => q.id === quizId);
+            let score = 0;
+            let allAnswered = true;
+            quiz.questions.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="question${index}"]:checked`);
+                if (!selected) {
+                    allAnswered = false;
+                    return;
+                }
+                if (selected.value === q.answer) {
+                    score++;
+                }
+            });
+            if (!allAnswered) {
+                showToast('Please answer all questions', 'error');
+                return;
+            }
+            const finalScore = Math.round((score / quiz.questions.length) * 100);
+            try {
+                const response = await fetch('/api/submitQuiz', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: currentUser.id, courseId, quizId, score: finalScore })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast(`Quiz submitted! Score: ${finalScore}%`);
+                    showHome();
+                } else {
+                    console.error('Quiz submission failed:', data.error);
+                    showToast('Failed to submit quiz', 'error');
+                }
+            } catch (err) {
+                console.error('Error submitting quiz:', err);
+                showToast('Error submitting quiz', 'error');
+            }
+        }
+
+        async function showLearningPlans() {
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('coursesPage').classList.add('hidden');
+            document.getElementById('learningPlansPage').classList.remove('hidden');
+            document.getElementById('quizzesPage').classList.add('hidden');
+            document.getElementById('adminPage').classList.add('hidden');
+            document.getElementById('courseDetail').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            const learningPlansList = document.getElementById('learningPlansList');
+            learningPlansList.innerHTML = '';
+            console.log(`Rendering ${learningPlans.length} learning plans in learningPlansList`);
+            if (learningPlans.length === 0) {
+                learningPlansList.innerHTML = `
+                    <p class="text-gray-600">No learning plans available. Please check if learning plans exist in the database (run: SELECT * FROM learningPlans) or contact an admin to add learning plans.</p>
+                `;
+                console.warn('No learning plans to display. Verify /api/learningPlans endpoint and database content.');
+                return;
+            }
+            for (const plan of learningPlans) {
+                const response = await fetch(`/api/trainingAssignments?employeeId=${currentUser.employeeId}&learningPlanId=${plan.id}`);
+                const assignment = await response.json();
+                if (!assignment.exists && !currentUser.isTrainer && !currentUser.isHOD) continue;
+                console.log(`Rendering learning plan: ${plan.title} (ID: ${plan.id}, Department: ${plan.department})`);
+                const planCard = document.createElement('div');
+                planCard.className = 'bg-white p-6 rounded-lg shadow hover:shadow-lg transition';
+                let courseTitles;
+                try {
+                    const courseIds = (plan.courses && typeof plan.courses === 'string') ? JSON.parse(plan.courses) : (plan.courses || []);
+                    courseTitles = courseIds.map(id => {
+                        const course = courses.find(c => c.id === parseInt(id));
+                        return course ? course.title : null;
+                    }).filter(title => title).join(', ');
+                } catch (err) {
+                    console.error(`Error parsing courses for learning plan ${plan.id}:`, err);
+                    courseTitles = 'None';
+                }
+                planCard.innerHTML = `
+                    <h3 class="text-lg font-semibold">${plan.title}</h3>
+                    <p class="text-gray-600">${plan.description}</p>
+                    <p class="text-gray-500">Department: ${plan.department}</p>
+                    <p class="text-gray-500">Courses: ${courseTitles || 'None'}</p>
+                    <button onclick="viewLearningPlan(${plan.id})" class="mt-2 bg-blue-800 text-white p-2 rounded hover:bg-blue-900 transition">View Roadmap</button>
+                `;
+                learningPlansList.appendChild(planCard);
+            }
+        }
+
+        function viewLearningPlan(planId) {
+            fetch(`/api/trainingAssignments?employeeId=${currentUser.employeeId}&learningPlanId=${planId}`)
+                .then(response => response.json())
+                .then(assignment => {
+                    if (!assignment.exists && !currentUser.isTrainer && !currentUser.isHOD) {
+                        showToast('You are not assigned to this learning plan', 'error');
+                        return;
+                    }
+                    const plan = learningPlans.find(p => p.id === planId);
+                    if (!plan) {
+                        console.log(`Learning plan ID ${planId} not found`);
+                        showToast('Learning plan not found', 'error');
+                        return;
+                    }
+                    console.log(`Viewing learning plan: ${plan.title} (ID: ${plan.id})`);
+                    document.getElementById('learningPlansPage').classList.add('hidden');
+                    document.getElementById('courseDetail').classList.remove('hidden');
+                    document.getElementById('adminPage').classList.add('hidden');
+                    const courseContent = document.getElementById('courseContent');
+                    courseContent.innerHTML = `<h3 class="text-lg font-semibold mb-4">${plan.title} Roadmap</h3>`;
+                    let courseIds;
+                    try {
+                        courseIds = (plan.courses && typeof plan.courses === 'string') ? JSON.parse(plan.courses) : (plan.courses || []);
+                    } catch (err) {
+                        console.error(`Error parsing courses for learning plan ${plan.id}:`, err);
+                        courseIds = [];
+                    }
+                    if (courseIds.length === 0) {
+                        courseContent.innerHTML += `
+                            <p class="text-gray-600">No courses assigned to this learning plan. Please check the learning plan configuration or add courses.</p>
+                        `;
+                        console.warn(`No courses found for learning plan ${plan.id}`);
+                        return;
+                    }
+                    courseIds.forEach(courseId => {
+                        const course = courses.find(c => c.id === parseInt(courseId));
+                        if (course) {
+                            console.log(`Rendering course ${course.title} (ID: ${course.id}) for learning plan ${plan.id}`);
+                            const courseItem = document.createElement('div');
+                            courseItem.className = 'mb-4';
+                            courseItem.innerHTML = `
+                                <h4 class="text-md font-semibold">${course.title}</h4>
+                                <p class="text-gray-600">${course.description}</p>
+                                <p class="text-gray-500">Department: ${course.department}</p>
+                                <button onclick="viewCourse(${course.id})" class="mt-2 bg-blue-800 text-white p-2 rounded hover:bg-blue-900 transition">View Course</button>
+                            `;
+                            courseContent.appendChild(courseItem);
+                        } else {
+                            console.log(`Course ID ${courseId} not found for learning plan ${plan.id}`);
+                        }
+                    });
+                    document.getElementById('progressBar').classList.add('hidden');
+                    document.getElementById('startQuizBtn').classList.add('hidden');
+                })
+                .catch(err => {
+                    console.error('Error checking assignment:', err);
+                    showToast('Error accessing learning plan', 'error');
+                });
+        }
+
+        async function showQuizzes() {
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('coursesPage').classList.add('hidden');
+            document.getElementById('learningPlansPage').classList.add('hidden');
+            document.getElementById('quizzesPage').classList.remove('hidden');
+            document.getElementById('adminPage').classList.add('hidden');
+            document.getElementById('courseDetail').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            const quizzesList = document.getElementById('quizzesList');
+            quizzesList.innerHTML = '';
+            console.log(`Rendering ${quizzes.length} quizzes in quizzesList`);
+            if (quizzes.length === 0) {
+                quizzesList.innerHTML = `
+                    <p class="text-gray-600">No quizzes available. Please check if quizzes exist in the database (run: SELECT * FROM quizzes) or contact an admin to add quizzes.</p>
+                `;
+                console.warn('No quizzes to display. Verify /api/quizzes endpoint and database content.');
+                return;
+            }
+            for (const quiz of quizzes) {
+                const course = courses.find(c => c.id === quiz.courseId);
+                const response = await fetch(`/api/trainingAssignments?employeeId=${currentUser.employeeId}&courseId=${quiz.courseId}`);
+                const assignment = await response.json();
+                if (!assignment.exists && !currentUser.isTrainer && !currentUser.isHOD) continue;
+                console.log(`Rendering quiz: ${quiz.title} (ID: ${quiz.id}, Course ID: ${quiz.courseId})`);
+                const quizCard = document.createElement('div');
+                quizCard.className = 'bg-white p-6 rounded-lg shadow hover:shadow-lg transition';
+                quizCard.innerHTML = `
+                    <h3 class="text-lg font-semibold">${quiz.title}</h3>
+                    <p class="text-gray-600">Course: ${course ? course.title : 'Unknown'}</p>
+                    <button onclick="startQuiz(${quiz.courseId})" class="mt-2 bg-blue-800 text-white p-2 rounded hover:bg-blue-900 transition">Start Quiz</button>
+                `;
+                quizzesList.appendChild(quizCard);
+            }
+        }
+
+        async function showAdmin() {
+            if (!currentUser || (!currentUser.isTrainer && !currentUser.isHOD)) {
+                showToast('Access denied: Admins or HODs only', 'error');
+                return;
+            }
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('coursesPage').classList.add('hidden');
+            document.getElementById('learningPlansPage').classList.add('hidden');
+            document.getElementById('quizzesPage').classList.add('hidden');
+            document.getElementById('adminPage').classList.remove('hidden');
+            document.getElementById('courseDetail').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            await populateCourseSelects();
+            await populateManageSections();
+            await populateProposalForm();
+            await loadPendingProposals();
+            setupCourseForm();
+        }
+
+        async function populateCourseSelects() {
+            const courseSelect = document.getElementById('courseSelect');
+            const quizCourseSelect = document.getElementById('quizCourseSelect');
+            courseSelect.innerHTML = '';
+            quizCourseSelect.innerHTML = '<option value="">Select Course</option>';
+            courses.forEach(course => {
+                const option = document.createElement('option');
+                option.value = course.id;
+                option.textContent = course.title;
+                courseSelect.appendChild(option.cloneNode(true));
+                quizCourseSelect.appendChild(option);
+            });
+        }
+
+        async function populateManageSections() {
+            const manageCourses = document.getElementById('manageCourses');
+            const manageLearningPlans = document.getElementById('manageLearningPlans');
+            const manageQuizzes = document.getElementById('manageQuizzes');
+            manageCourses.innerHTML = '';
+            manageLearningPlans.innerHTML = '';
+            manageQuizzes.innerHTML = '';
+            courses.forEach(course => {
+                const courseCard = document.createElement('div');
+                courseCard.className = 'bg-gray-100 p-4 rounded-lg shadow';
+                courseCard.innerHTML = `
+                    <h4 class="text-md font-semibold">${course.title}</h4>
+                    <p class="text-gray-600">${course.description}</p>
+                    <button onclick="deleteCourse(${course.id})" class="mt-2 bg-red-600 text-white p-2 rounded hover:bg-red-700 transition">Delete</button>
+                `;
+                manageCourses.appendChild(courseCard);
+            });
+            learningPlans.forEach(plan => {
+                const planCard = document.createElement('div');
+                planCard.className = 'bg-gray-100 p-4 rounded-lg shadow';
+                planCard.innerHTML = `
+                    <h4 class="text-md font-semibold">${plan.title}</h4>
+                    <p class="text-gray-600">${plan.description}</p>
+                    <button onclick="deleteLearningPlan(${plan.id})" class="mt-2 bg-red-600 text-white p-2 rounded hover:bg-red-700 transition">Delete</button>
+                `;
+                manageLearningPlans.appendChild(planCard);
+            });
+            quizzes.forEach(quiz => {
+                const quizCard = document.createElement('div');
+                quizCard.className = 'bg-gray-100 p-4 rounded-lg shadow';
+                quizCard.innerHTML = `
+                    <h4 class="text-md font-semibold">${quiz.title}</h4>
+                    <p class="text-gray-600">Course ID: ${quiz.courseId}</p>
+                    <button onclick="deleteQuiz(${quiz.id})" class="mt-2 bg-red-600 text-white p-2 rounded hover:bg-red-700 transition">Delete</button>
+                `;
+                manageQuizzes.appendChild(quizCard);
+            });
+        }
+
+        async function populateProposalForm() {
+            const courseSelect = document.querySelector('#addTrainingProposalForm select[name="courseId"]');
+            const planSelect = document.querySelector('#addTrainingProposalForm select[name="learningPlanId"]');
+            courseSelect.innerHTML = '<option value="">Select Course (Optional)</option>';
+            planSelect.innerHTML = '<option value="">Select Learning Plan (Optional)</option>';
+            courses.forEach(course => {
+                const option = document.createElement('option');
+                option.value = course.id;
+                option.textContent = course.title;
+                courseSelect.appendChild(option);
+            });
+            learningPlans.forEach(plan => {
+                const option = document.createElement('option');
+                option.value = plan.id;
+                option.textContent = plan.title;
+                planSelect.appendChild(option);
+            });
+        }
+
+        async function loadPendingProposals() {
+            if (!currentUser.isHOD) return;
+            const pendingProposals = document.getElementById('pendingProposals');
+            pendingProposals.innerHTML = '';
+            try {
+                const response = await fetch(`/api/trainingProposals?department=${currentUser.department}&status=pending`);
+                const proposals = await response.json();
+                proposals.forEach(proposal => {
+                    const proposalCard = document.createElement('div');
+                    proposalCard.className = 'bg-gray-100 p-4 rounded-lg shadow';
+                    const title = proposal.courseId 
+                        ? courses.find(c => c.id === proposal.courseId)?.title 
+                        : learningPlans.find(p => p.id === proposal.learningPlanId)?.title;
+                    proposalCard.innerHTML = `
+                        <h4 class="text-md font-semibold">${title || 'Unknown'}</h4>
+                        <p class="text-gray-600">Department: ${proposal.department}</p>
+                        <p class="text-gray-500">Proposed by: ${proposal.proposedBy}</p>
+                        <select id="employeeSelect-${proposal.id}" multiple class="w-full p-3 border rounded"></select>
+                        <button onclick="assignEmployees(${proposal.id})" class="mt-2 bg-blue-800 text-white p-2 rounded hover:bg-blue-900 transition">Assign Employees</button>
+                    `;
+                    pendingProposals.appendChild(proposalCard);
+                    populateEmployeeSelect(proposal.id, proposal.department);
+                });
+            } catch (err) {
+                console.error('Error loading proposals:', err);
+                showToast('Failed to load proposals', 'error');
+            }
+        }
+
+        async function populateEmployeeSelect(proposalId, department) {
+            const select = document.getElementById(`employeeSelect-${proposalId}`);
+            try {
+                const response = await fetch(`/api/users?department=${department}`);
+                const employees = await response.json();
+                employees.forEach(emp => {
+                    const option = document.createElement('option');
+                    option.value = emp.employeeId;
+                    option.textContent = `${emp.name} (${emp.employeeId})`;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                console.error('Error loading employees:', err);
+                showToast('Failed to load employees', 'error');
+            }
+        }
+
+        async function assignEmployees(proposalId) {
+            if (!currentUser.isHOD) {
+                showToast('Access denied: HOD only', 'error');
+                return;
+            }
+            const select = document.getElementById(`employeeSelect-${proposalId}`);
+            const employeeIds = Array.from(select.selectedOptions).map(opt => opt.value);
+            if (employeeIds.length === 0) {
+                showToast('Select at least one employee', 'error');
+                return;
+            }
+            try {
+                const response = await fetch(`/api/trainingAssignments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ proposalId, employeeIds, assignedBy: currentUser.employeeId })
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    showToast(result.message || 'Employees assigned');
+                    await loadPendingProposals();
+                } else {
+                    showToast(result.error || 'Failed to assign employees', 'error');
+                }
+            } catch (err) {
+                console.error('Error assigning employees:', err);
+                showToast('Error assigning employees', 'error');
+            }
+        }
+
+        document.getElementById('addTrainingProposalForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!currentUser.isTrainer) {
+                showToast('Access denied: HR only', 'error');
+                return;
+            }
+            const formData = new FormData(this);
+            const data = {
+                courseId: formData.get('courseId') || null,
+                learningPlanId: formData.get('learningPlanId') || null,
+                department: formData.get('department'),
+                proposedBy: currentUser.employeeId
+            };
+            if (!data.courseId && !data.learningPlanId) {
+                showToast('Select at least one course or learning plan', 'error');
+                return;
+            }
+            try {
+                const response = await fetch('/api/trainingProposals', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    showToast(result.message || 'Proposal submitted');
+                    this.reset();
+                } else {
+                    showToast(result.error || 'Failed to submit proposal', 'error');
+                }
+            } catch (err) {
+                console.error('Error submitting proposal:', err);
+                showToast('Error submitting proposal', 'error');
+            }
+        });
+
+        function setupCourseForm() {
+            const addSectionBtn = document.getElementById('addSectionBtn');
+            addSectionBtn.addEventListener('click', () => {
+                const container = document.getElementById('sectionsContainer');
+                const sectionDiv = document.createElement('div');
+                sectionDiv.className = 'section-item border p-4 rounded';
+                sectionDiv.innerHTML = `
+                    <input type="text" name="sectionTitle" placeholder="Section Title" required class="w-full p-2 border rounded mb-2">
+                    <div class="lecturesContainer space-y-2">
+                        <div class="lecture-item">
+                            <input type="text" name="lectureTitle" placeholder="Lecture Title" required class="w-full p-2 border rounded mb-1">
+                            <select name="lectureType" class="w-full p-2 border rounded mb-1">
+                                <option value="text">Text</option>
+                                <option value="video">Video</option>
+                                <option value="pdf">PDF</option>
+                            </select>
+                            <textarea name="lectureData" placeholder="Lecture Content (for text) or leave blank for file" class="w-full p-2 border rounded mb-1 hidden"></textarea>
+                            <input type="file" name="files" accept="video/mp4,application/pdf" class="w-full p-2 hidden">
+                        </div>
+                    </div>
+                    <button type="button" class="addLectureBtn bg-gray-600 text-white p-2 rounded mt-2 hover:bg-gray-700 transition">Add Lecture</button>
+                `;
+                container.appendChild(sectionDiv);
+                setupLectureButtons();
+                setupFileInputs(sectionDiv);
+            });
+
+            function setupLectureButtons() {
+                document.querySelectorAll('.addLectureBtn').forEach(btn => {
+                    btn.removeEventListener('click', btn._clickHandler);
+                    const handler = () => {
+                        const lecturesContainer = btn.parentElement.querySelector('.lecturesContainer');
+                        const lectureDiv = document.createElement('div');
+                        lectureDiv.className = 'lecture-item';
+                        lectureDiv.innerHTML = `
+                            <input type="text" name="lectureTitle" placeholder="Lecture Title" required class="w-full p-2 border rounded mb-1">
+                            <select name="lectureType" class="w-full p-2 border rounded mb-1">
+                                <option value="text">Text</option>
+                                <option value="video">Video</option>
+                                <option value="pdf">PDF</option>
+                            </select>
+                            <textarea name="lectureData" placeholder="Lecture Content (for text) or leave blank for file" class="w-full p-2 border rounded mb-1 hidden"></textarea>
+                            <input type="file" name="files" accept="video/mp4,application/pdf" class="w-full p-2 hidden">
+                        `;
+                        lecturesContainer.appendChild(lectureDiv);
+                        setupFileInputs(lectureDiv);
+                    };
+                    btn._clickHandler = handler;
+                    btn.addEventListener('click', handler);
+                });
+            }
+
+            function setupFileInputs(container) {
+                container.querySelectorAll('select[name="lectureType"]').forEach(select => {
+                    select.removeEventListener('change', select._changeHandler);
+                    const handler = () => {
+                        const lectureItem = select.parentElement;
+                        const textarea = lectureItem.querySelector('textarea[name="lectureData"]');
+                        const fileInput = lectureItem.querySelector('input[name="files"]');
+                        textarea.classList.add('hidden');
+                        fileInput.classList.add('hidden');
+                        if (select.value === 'text') {
+                            textarea.classList.remove('hidden');
+                        } else {
+                            fileInput.classList.remove('hidden');
+                        }
+                    };
+                    select._changeHandler = handler;
+                    select.addEventListener('change', handler);
+                    handler();
+                });
+            }
+
+            setupLectureButtons();
+            setupFileInputs(document.getElementById('sectionsContainer'));
+
+            document.getElementById('addCourseForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                if (!currentUser.isTrainer) {
+                    showToast('Access denied: Admins only', 'error');
+                    return;
+                }
+                const formData = new FormData(this);
+                const sections = [];
+                const sectionItems = document.querySelectorAll('.section-item');
+                for (const sectionItem of sectionItems) {
+                    const sectionTitle = sectionItem.querySelector('input[name="sectionTitle"]').value;
+                    const lectures = [];
+                    const lectureItems = sectionItem.querySelectorAll('.lecture-item');
+                    for (const lectureItem of lectureItems) {
+                        const lectureTitle = lectureItem.querySelector('input[name="lectureTitle"]').value;
+                        const lectureType = lectureItem.querySelector('select[name="lectureType"]').value;
+                        const lectureData = lectureType === 'text' ? lectureItem.querySelector('textarea[name="lectureData"]').value : '';
+                        lectures.push({ title: lectureTitle, type: lectureType, data: lectureData });
+                    }
+                    sections.push({ title: sectionTitle, lectures });
+                }
+                const data = {
+                    title: formData.get('title'),
+                    department: formData.get('department'),
+                    description: formData.get('description'),
+                    duration: parseInt(formData.get('duration')),
+                    sections
+                };
+                try {
+                    const response = await fetch('/api/courses', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await response.json();
+                    if (response.ok) {
+                        showToast(result.message);
+                        await loadCourses();
+                        await populateCourseSelects();
+                        await populateManageSections();
+                        this.reset();
+                    } else {
+                        showToast(result.error || 'Failed to add course', 'error');
+                    }
+                } catch (err) {
+                    console.error('Error adding course:', err);
+                    showToast('Error adding course', 'error');
+                }
+            });
+
+            document.getElementById('addLearningPlanForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                if (!currentUser.isTrainer) {
+                    showToast('Access denied: Admins only', 'error');
+                    return;
+                }
+                const formData = new FormData(this);
+                const courses = Array.from(formData.getAll('courses')).map(Number);
+                const data = {
+                    title: formData.get('title'),
+                    department: formData.get('department'),
+                    description: formData.get('description'),
+                    courses
+                };
+                try {
+                    const response = await fetch('/api/learningPlans', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await response.json();
+                    if (response.ok) {
+                        showToast(result.message);
+                        await loadLearningPlans();
+                        await populateManageSections();
+                        this.reset();
+                    } else {
+                        showToast(result.error || 'Failed to add learning plan', 'error');
+                    }
+                } catch (err) {
+                    console.error('Error adding learning plan:', err);
+                    showToast('Error adding learning plan', 'error');
+                }
+            });
+
+            document.getElementById('addQuestionBtn').addEventListener('click', () => {
+                const container = document.getElementById('questionsContainer');
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-item border p-4 rounded';
+                questionDiv.innerHTML = `
+                    <input type="text" name="question" placeholder="Question" required class="w-full p-2 border rounded mb-2">
+                    <input type="text" name="option1" placeholder="Option 1" required class="w-full p-2 border rounded mb-1">
+                    <input type="text" name="option2" placeholder="Option 2" required class="w-full p-2 border rounded mb-1">
+                    <input type="text" name="option3" placeholder="Option 3" required class="w-full p-2 border rounded mb-1">
+                    <input type="text" name="option4" placeholder="Option 4" required class="w-full p-2 border rounded mb-1">
+                    <input type="text" name="answer" placeholder="Correct Answer" required class="w-full p-2 border rounded mb-1">
+                `;
+                container.appendChild(questionDiv);
+            });
+
+            document.getElementById('addQuizForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                if (!currentUser.isTrainer) {
+                    showToast('Access denied: Admins only', 'error');
+                    return;
+                }
+                const formData = new FormData(this);
+                const questions = [];
+                document.querySelectorAll('.question-item').forEach(item => {
+                    questions.push({
+                        question: item.querySelector('input[name="question"]').value,
+                        options: [
+                            item.querySelector('input[name="option1"]').value,
+                            item.querySelector('input[name="option2"]').value,
+                            item.querySelector('input[name="option3"]').value,
+                            item.querySelector('input[name="option4"]').value
+                        ],
+                        answer: item.querySelector('input[name="answer"]').value
+                    });
+                });
+                const data = {
+                    title: formData.get('title'),
+                    courseId: parseInt(formData.get('courseId')),
+                    questions
+                };
+                try {
+                    const response = await fetch('/api/quizzes', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await response.json();
+                    if (response.ok) {
+                        showToast(result.message);
+                        await loadQuizzes();
+                        await populateManageSections();
+                        this.reset();
+                        document.getElementById('questionsContainer').innerHTML = '';
+                    } else {
+                        showToast(result.error || 'Failed to add quiz', 'error');
+                    }
+                } catch (err) {
+                    console.error('Error adding quiz:', err);
+                    showToast('Error adding quiz', 'error');
+                }
+            });
+        }
+
+        async function deleteCourse(id) {
+            if (!currentUser.isTrainer) {
+                showToast('Access denied: Admins only', 'error');
+                return;
+            }
+            try {
+                const response = await fetch(`/api/courses/${id}`, { method: 'DELETE' });
+                const result = await response.json();
+                if (response.ok) {
+                    showToast(result.message);
+                    await loadCourses();
+                    await populateCourseSelects();
+                    await populateManageSections();
+                } else {
+                    showToast(result.error || 'Failed to delete course', 'error');
+                }
+            } catch (err) {
+                console.error('Error deleting course:', err);
+                showToast('Error deleting course', 'error');
+            }
+        }
+
+        async function deleteLearningPlan(id) {
+            if (!currentUser.isTrainer) {
+                showToast('Access denied: Admins only', 'error');
+                return;
+            }
+            try {
+                const response = await fetch(`/api/learningPlans/${id}`, { method: 'DELETE' });
+                const result = await response.json();
+                if (response.ok) {
+                    showToast(result.message);
+                    await loadLearningPlans();
+                    await populateManageSections();
+                } else {
+                    showToast(result.error || 'Failed to delete learning plan', 'error');
+                }
+            } catch (err) {
+                console.error('Error deleting learning plan:', err);
+                showToast('Error deleting learning plan', 'error');
+            }
+        }
+
+        async function deleteQuiz(id) {
+            if (!currentUser.isTrainer) {
+                showToast('Access denied: Admins only', 'error');
+                return;
+            }
+            try {
+                const response = await fetch(`/api/quizzes/${id}`, { method: 'DELETE' });
+                const result = await response.json();
+                if (response.ok) {
+                    showToast(result.message);
+                    await loadQuizzes();
+                    await populateManageSections();
+                } else {
+                    showToast(result.error || 'Failed to delete quiz', 'error');
+                }
+            } catch (err) {
+                console.error('Error deleting quiz:', err);
+                showToast('Error deleting quiz', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

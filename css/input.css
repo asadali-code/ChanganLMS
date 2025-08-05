@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom styles from index.html */
+body {
+  font-family: 'Inter', sans-serif;
+}
+.hidden {
+  display: none;
+}
+.progress-bar {
+  transition: width 0.3s ease-in-out;
+}
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-in;
+}
+.section-toggle::after {
+  content: '+';
+}
+.section-toggle.expanded::after {
+  content: '−';
+}
